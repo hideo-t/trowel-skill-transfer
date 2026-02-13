@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Trowel - 建設技能伝承ARアプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1);
+        }
+
+        .demo-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            object-fit: cover;
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .demo-description {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .ar-simulation {
+            background: #000;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+            min-height: 180px;
+            overflow: hidden;
+        }
+
+        .ar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(46, 204, 113, 0.1), rgba(52, 152, 219, 0.1));
+            border: 2px dashed #2ecc71;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2ecc71;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .ar-guide {
+            position: absolute;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #e74c3c, transparent);
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%);
+            animation: arPulse 2s infinite;
+        }
+
+        @keyframes arPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .ar-feedback {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(46, 204, 113, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .precision-meter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .meter-label {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .meter-bar {
+            flex: 1;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #2ecc71);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .meter-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .meter-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .tech-features {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .tech-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            color: white;
+        }
+
+        .feature-text {
+            flex: 1;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .cta-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            color: white;
+        }
+
+        .cta-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .cta-description {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .demo-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .interactive-demo {
+            margin: 20px 0;
+            padding: 20px;
+            background: #2c3e50;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+        }
+
+        .demo-button {
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .demo-button:active {
+            transform: translateY(0);
+        }
+
+        .skill-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .skill-tag {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 320px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .demo-card {
+                padding: 20px;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .demo-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">🔧 Trowel</div>
+            <div class="tagline">技は、見える。建設技能伝承ARアプリ</div>
+        </header>
+
+        <!-- デモシーン1: 左官作業 -->
+        <div class="demo-card">
+            <h2 class="demo-title">
+                🏗️ シーン1: 壁の左官作業
+            </h2>
+            <img src="assets/illustrations/demos/plasterer_work.png" alt="左官作業" class="demo-image" onerror="this.style.background='linear-gradient(45deg, #f39c12, #e74c3c)'; this.innerHTML='🧱'">
+            
+            <p class="demo-description">
+                若手左官職人がモルタルを塗っているが、ムラができてしまう。ARでベテランの手の動きを重ねて表示し、正しい技術を学習。
+            </p>
+
+            <div class="ar-simulation">
+                <div class="ar-overlay">
+                    ARガイド表示中...<br>
+                    📱 スマホをかざして技を見よう
+                </div>
+                <div class="ar-guide"></div>
+                <div class="ar-feedback">手首の角度: 適正　圧力: やや強め</div>
+            </div>
+
+            <div class="precision-meter">
+                <span class="meter-label">精度</span>
+                <div class="meter-bar">
+                    <div class="meter-fill" style="width: 78%"></div>
+                </div>
+                <span class="meter-value">78%</span>
+            </div>
+
+            <div class="skill-types">
+                <div class="skill-tag">コテ使い</div>
+                <div class="skill-tag">圧力調整</div>
+                <div class="skill-tag">手首の返し</div>
+                <div class="skill-tag">リズム感</div>
+            </div>
+        </div>
+
+        <!-- デモシーン2: 鉄筋結束 -->
+        <div class="demo-card">
+            <h2 class="demo-title">
+                ⚡ シーン2: 鉄筋の結束
+            </h2>
+            <img src="assets/illustrations/demos/rebar_binding.png" alt="鉄筋結束" class="demo-image" onerror="this.style.background='linear-gradient(45deg, #27ae60, #2ecc71)'; this.innerHTML='🔗'">
+            
+            <p class="demo-description">
+                結束線の巻き付けで力加減が難しい作業。ARトルクゲージで適正値をリアルタイム表示し、振動と音でフィードバック。
+            </p>
+
+            <div class="ar-simulation">
+                <div class="ar-overlay">
+                    トルクメーター表示<br>
+                    🎯 適正範囲をキープ
+                </div>
+                <div class="ar-feedback">ピピッ！適正値です 🎯</div>
+            </div>
+
+            <div class="precision-meter">
+                <span class="meter-label">トルク</span>
+                <div class="meter-bar">
+                    <div class="meter-fill" style="width: 85%"></div>
+                </div>
+                <span class="meter-value">適正</span>
+            </div>
+
+            <div class="skill-types">
+                <div class="skill-tag">力加減</div>
+                <div class="skill-tag">工具操作</div>
+                <div class="skill-tag">結束速度</div>
+                <div class="skill-tag">品質判定</div>
+            </div>
+        </div>
+
+        <!-- デモシーン3: 墨出し -->
+        <div class="demo-card">
+            <h2 class="demo-title">
+                📏 シーン3: 墨出し（基準線）
+            </h2>
+            <img src="assets/illustrations/demos/line_marking.png" alt="墨出し作業" class="demo-image" onerror="this.style.background='linear-gradient(45deg, #3498db, #2980b9)'; this.innerHTML='📐'">
+            
+            <p class="demo-description">
+                水平器を使った基準線引きで微妙なズレを修正。ARで理想の水平線を赤いラインで表示し、音声ガイドで誘導。
+            </p>
+
+            <div class="ar-simulation">
+                <div class="ar-overlay">
+                    理想ライン表示中<br>
+                    🎯 あと3mm右です
+                </div>
+                <div class="ar-guide" style="background: linear-gradient(90deg, transparent, #e74c3c, transparent);"></div>
+                <div class="ar-feedback">🔊 あと3mm右です</div>
+            </div>
+
+            <div class="precision-meter">
+                <span class="meter-label">精度</span>
+                <div class="meter-bar">
+                    <div class="meter-fill" style="width: 92%"></div>
+                </div>
+                <span class="meter-value">92%</span>
+            </div>
+
+            <div class="skill-types">
+                <div class="skill-tag">水平測定</div>
+                <div class="skill-tag">線引き技術</div>
+                <div class="skill-tag">目視確認</div>
+                <div class="skill-tag">微調整</div>
+            </div>
+        </div>
+
+        <!-- 技術要素 -->
+        <div class="tech-features">
+            <h3 class="tech-title">🚀 搭載技術</h3>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-text">ARKit/ARCore による空間認識</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🤖</div>
+                    <div class="feature-text">MediaPipe 骨格認識</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🧠</div>
+                    <div class="feature-text">機械学習による動作判定</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-text">リアルタイム精度フィードバック</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💾</div>
+                    <div class="feature-text">ベテラン技能データベース</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🎵</div>
+                    <div class="feature-text">振動・音声ガイダンス</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- インタラクティブデモ -->
+        <div class="interactive-demo">
+            <h3>🎮 体験デモ</h3>
+            <p style="margin: 15px 0; font-size: 0.9rem;">ボタンを押してAR体験をシミュレーション</p>
+            <button class="demo-button" onclick="startArDemo()">AR開始</button>
+            <button class="demo-button" onclick="showStats()">統計表示</button>
+        </div>
+
+        <!-- CTA セクション -->
+        <div class="cta-section">
+            <h2 class="cta-title">技術継承の未来がここに</h2>
+            <p class="cta-description">
+                ベテランの暗黙知をデジタル化し、次世代へ確実に継承。<br>
+                建設業界の技術力向上と人材育成を革新します。
+            </p>
+            
+            <div class="demo-stats">
+                <div class="stat-card">
+                    <span class="stat-number">85%</span>
+                    <span class="stat-label">習得速度向上</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">12種</span>
+                    <span class="stat-label">対応技能</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">30万</span>
+                    <span class="stat-label">予想利用者</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // デモデータ
+        const skillDatabase = {
+            plasterer: {
+                name: "左官技能",
+                techniques: [
+                    {
+                        id: "trowel_angle",
+                        name: "コテの角度調整",
+                        optimalRange: "15-25度",
+                        commonMistakes: ["角度が急すぎる", "一定に保てない"]
+                    },
+                    {
+                        id: "pressure_control",
+                        name: "圧力コントロール",
+                        optimalRange: "中程度（3-5kg/cm²）",
+                        commonMistakes: ["力み過ぎ", "圧力不足"]
+                    },
+                    {
+                        id: "wrist_motion",
+                        name: "手首の返し",
+                        optimalRange: "滑らかな弧を描く",
+                        commonMistakes: ["急激な動き", "返しが浅い"]
+                    },
+                    {
+                        id: "rhythm_timing",
+                        name: "作業リズム",
+                        optimalRange: "1秒1ストローク",
+                        commonMistakes: ["急ぎすぎ", "間隔不定"]
+                    }
+                ]
+            },
+            rebar: {
+                name: "鉄筋技能",
+                techniques: [
+                    {
+                        id: "binding_torque",
+                        name: "結束トルク",
+                        optimalRange: "8-12N・m",
+                        commonMistakes: ["締めすぎて線が切れる", "緩すぎて強度不足"]
+                    },
+                    {
+                        id: "tool_handling",
+                        name: "工具操作",
+                        optimalRange: "均等な回転速度",
+                        commonMistakes: ["力任せの操作", "回転ムラ"]
+                    },
+                    {
+                        id: "binding_speed",
+                        name: "結束速度",
+                        optimalRange: "10秒/1箇所",
+                        commonMistakes: ["急ぎすぎて品質低下", "遅すぎて効率悪化"]
+                    },
+                    {
+                        id: "quality_check",
+                        name: "品質判定",
+                        optimalRange: "目視+触感確認",
+                        commonMistakes: ["確認不足", "基準曖昧"]
+                    }
+                ]
+            },
+            marking: {
+                name: "墨出し技能",
+                techniques: [
+                    {
+                        id: "level_measurement",
+                        name: "水平測定",
+                        optimalRange: "±1mm以内",
+                        commonMistakes: ["気泡確認不足", "器具の傾き"]
+                    },
+                    {
+                        id: "line_drawing",
+                        name: "線引き技術",
+                        optimalRange: "一定の太さと濃さ",
+                        commonMistakes: ["線がぶれる", "濃淡のムラ"]
+                    },
+                    {
+                        id: "visual_check",
+                        name: "目視確認",
+                        optimalRange: "複数角度から確認",
+                        commonMistakes: ["単一視点のみ", "距離が近すぎ"]
+                    },
+                    {
+                        id: "fine_tuning",
+                        name: "微調整",
+                        optimalRange: "0.5mm単位で調整",
+                        commonMistakes: ["大雑把な調整", "過度な神経質"]
+                    }
+                ]
+            }
+        };
+
+        // ARフィードバックメッセージ
+        const feedbackMessages = {
+            excellent: [
+                "🎯 完璧です！この調子で続けてください",
+                "✨ 素晴らしい技術です！",
+                "🏆 プロレベルの精度です"
+            ],
+            good: [
+                "👍 良い感じです！あと少しで完璧",
+                "📈 上達してますね！",
+                "💪 この調子で頑張りましょう"
+            ],
+            needsWork: [
+                "📚 ガイドを参考に調整してみてください",
+                "🎯 もう少し丁寧に作業しましょう",
+                "💡 ベテランの動きを真似してみて"
+            ],
+            instructions: [
+                "🤚 手首の角度を15度調整してください",
+                "⬆️ 少し圧力を強めてみてください",
+                "⬅️ 3mm左に移動してください",
+                "🔄 より滑らかな動きを心がけて",
+                "⏰ リズムを一定に保ちましょう"
+            ]
+        };
+
+        // デモ統計データ
+        const demoStats = {
+            totalUsers: 1250,
+            skillsLearned: 8750,
+            avgImprovement: 85,
+            timesSaved: 340,
+            expertKnowledgeItems: 420
+        };
+
+        // AR デモ開始
+        function startArDemo() {
+            const demoButton = event.target;
+            demoButton.textContent = '🎯 AR起動中...';
+            demoButton.style.background = 'linear-gradient(45deg, #2ecc71, #27ae60)';
+            
+            setTimeout(() => {
+                // ランダムなフィードバックメッセージを表示
+                const randomMsg = feedbackMessages.instructions[Math.floor(Math.random() * feedbackMessages.instructions.length)];
+                
+                // 全てのar-feedbackを更新
+                const feedbacks = document.querySelectorAll('.ar-feedback');
+                feedbacks.forEach(feedback => {
+                    feedback.textContent = randomMsg;
+                    feedback.style.background = 'rgba(52, 152, 219, 0.9)';
+                });
+                
+                // 精度メーターをランダム更新
+                const meters = document.querySelectorAll('.meter-fill');
+                meters.forEach(meter => {
+                    const randomPrecision = 60 + Math.random() * 35; // 60-95%
+                    meter.style.width = randomPrecision + '%';
+                });
+                
+                // 精度値も更新
+                const values = document.querySelectorAll('.meter-value');
+                values.forEach(value => {
+                    if (!value.textContent.includes('%')) {
+                        const randomPrecision = Math.floor(60 + Math.random() * 35);
+                        value.textContent = randomPrecision + '%';
+                    }
+                });
+                
+                demoButton.textContent = '✅ AR体験完了';
+                demoButton.style.background = 'linear-gradient(45deg, #2ecc71, #27ae60)';
+                
+                // 5秒後に元に戻す
+                setTimeout(() => {
+                    demoButton.textContent = 'AR開始';
+                    demoButton.style.background = 'linear-gradient(45deg, #e74c3c, #f39c12)';
+                }, 3000);
+            }, 2000);
+        }
+
+        // 統計表示
+        function showStats() {
+            const button = event.target;
+            button.textContent = '📊 データ取得中...';
+            
+            setTimeout(() => {
+                // 統計カードを更新
+                const statNumbers = document.querySelectorAll('.stat-number');
+                const stats = [demoStats.avgImprovement + '%', '12種', '30万'];
+                
+                statNumbers.forEach((num, index) => {
+                    if (stats[index]) {
+                        num.textContent = stats[index];
+                        num.style.animation = 'none';
+                        setTimeout(() => {
+                            num.style.animation = 'shimmer 1s ease-in-out';
+                        }, 100);
+                    }
+                });
+                
+                button.textContent = '📈 統計更新完了';
+                button.style.background = 'linear-gradient(45deg, #3498db, #2980b9)';
+                
+                setTimeout(() => {
+                    button.textContent = '統計表示';
+                    button.style.background = 'linear-gradient(45deg, #e74c3c, #f39c12)';
+                }, 3000);
+            }, 1500);
+        }
+
+        // スキルタイプ定義（16種類）
+        const skillTypes = {
+            basic: {
+                'trowel_handling': '左官道具操作',
+                'pressure_control': '圧力コントロール',
+                'angle_adjustment': '角度調整',
+                'surface_finishing': '表面仕上げ'
+            },
+            intermediate: {
+                'pattern_application': 'パターン施工',
+                'material_mixing': '材料配合',
+                'weather_adaptation': '天候対応',
+                'quality_inspection': '品質検査'
+            },
+            advanced: {
+                'decorative_techniques': '装飾技法',
+                'repair_restoration': '補修・修復',
+                'specialty_finishes': '特殊仕上げ',
+                'teaching_mentoring': '指導・メンタリング'
+            },
+            expert: {
+                'innovation_development': '技術開発',
+                'quality_standards': '品質基準策定',
+                'training_curriculum': '研修カリキュラム',
+                'industry_consulting': '業界コンサルティング'
+            }
+        };
+
+        // ページロード時の初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            // メーターのアニメーション
+            setTimeout(() => {
+                const meters = document.querySelectorAll('.meter-fill');
+                meters.forEach(meter => {
+                    const targetWidth = meter.style.width;
+                    meter.style.width = '0%';
+                    setTimeout(() => {
+                        meter.style.width = targetWidth;
+                    }, 500);
+                });
+            }, 1000);
+            
+            // タッチ操作の最適化
+            document.addEventListener('touchstart', function(e) {
+                // タッチ開始時の処理
+            }, { passive: true });
+            
+            console.log('Trowel AR技能伝承アプリ initialized');
+            console.log('対応技能数:', Object.keys(skillDatabase).length);
+            console.log('技能タイプ総数:', Object.values(skillTypes).reduce((total, category) => total + Object.keys(category).length, 0));
+        });
+
+        // レスポンシブ対応
+        function handleResize() {
+            const container = document.querySelector('.container');
+            const width = window.innerWidth;
+            
+            if (width < 360) {
+                container.style.padding = '10px';
+            } else if (width > 420) {
+                container.style.maxWidth = '420px';
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('orientationchange', handleResize);
+
+        // デバッグ用ログ
+        console.log('=== Trowel AR App Debug Info ===');
+        console.log('Skill Database:', skillDatabase);
+        console.log('Feedback Messages:', feedbackMessages);
+        console.log('Demo Stats:', demoStats);
+        console.log('Skill Types (16 types):', skillTypes);
+    </script>
+</body>
+</html>
